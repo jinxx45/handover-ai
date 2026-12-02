@@ -6,11 +6,45 @@ export class ApiError extends Error {
   }
 }
 
+/* ---------- pending-request tracker, so the UI can say what it's waiting for ---------- */
+export type Pending = { id: number; label: string; started: number };
+const pending = new Map<number, Pending>();
+const listeners = new Set<(p: Pending[]) => void>();
+let nextId = 1;
+const emit = () => listeners.forEach((l) => l([...pending.values()]));
+export function onPending(l: (p: Pending[]) => void) {
+  listeners.add(l);
+  return () => void listeners.delete(l);
+}
+
+/** What the person is waiting for, in their words, from the request being made. */
+function labelFor(path: string, method: string): string {
+  if (method === 'GET') return 'Loading';
+  if (/\/depart$/.test(path)) return 'Finding everything they own';
+  if (/\/retry$/.test(path)) return 'Starting the interview';
+  if (/\/interview\/answer$/.test(path)) return 'Reading the answer';
+  if (/\/interview\/finish$/.test(path)) return 'Writing the handover notes';
+  if (/\/backfill$/.test(path)) return 'Finding the skills for this role';
+  if (/\/onboarding$/.test(path)) return 'Building the 90-day plan';
+  if (/\/ask$/.test(path)) return 'Looking for the answer';
+  if (/\/approve$/.test(path)) return 'Publishing';
+  return 'Saving';
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
-  });
+  const id = nextId++;
+  pending.set(id, { id, label: labelFor(path, init?.method ?? 'GET'), started: Date.now() });
+  emit();
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      ...init,
+      headers: init?.body instanceof FormData ? init.headers : { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+    });
+  } finally {
+    pending.delete(id);
+    emit();
+  }
   if (!res.ok) {
     let message = `${res.status} ${res.statusText}`;
     try {

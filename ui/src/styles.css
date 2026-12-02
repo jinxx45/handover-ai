@@ -575,3 +575,19 @@ textarea.listening { border-color: #ff3b30; box-shadow: 0 0 0 4px rgba(255, 59, 
 .confirm .btn { white-space: nowrap; }
 .or .state { font-size: 14px; margin-right: 8px; }
 @media (max-width: 720px) { .confirm { flex-direction: column; align-items: flex-start; } }
+
+/* "Still working" toast for slow requests (e.g. the AI service waking up) */
+.waittoast {
+  position: fixed; left: 24px; top: 76px; z-index: 60; max-width: 380px;
+  display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px;
+  background: rgba(29, 29, 31, 0.94); color: #fff; border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25); backdrop-filter: blur(10px);
+}
+.waittoast div { display: grid; gap: 4px; }
+.waittoast b { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.waittoast span { font-size: 13.5px; color: #c7c7cc; line-height: 1.4; }
+.waitbar { display: block; height: 4px; border-radius: 9px; background: rgba(255, 255, 255, 0.18); margin-top: 6px; overflow: hidden; }
+.waitbar i { display: block; height: 100%; background: #0a84ff; border-radius: 9px; transition: width 0.5s linear; }
+@media (prefers-reduced-motion: no-preference) {
+  .waittoast { animation: rise 0.35s var(--ease) both; }
+}

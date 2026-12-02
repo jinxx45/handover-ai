@@ -5,6 +5,7 @@ import ConnectionsPage from './pages/ConnectionsPage';
 import DeparturesPage from './pages/DeparturesPage';
 import OverviewPage from './pages/OverviewPage';
 import { api } from './api';
+import WaitToast from './components/WaitToast';
 
 /** The nav turns dark while it sits over a black section of the overview page. */
 function useDarkNav(enabled: boolean) {
@@ -69,6 +70,7 @@ export default function App() {
           />
         </Routes>
       </main>
+      <WaitToast />
     </>
   );
 }
