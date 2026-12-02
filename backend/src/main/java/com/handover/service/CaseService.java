@@ -352,7 +352,7 @@ public class CaseService {
         } catch (AgentUnavailableException e) {
             log.error("Agent unavailable for case {}: {}", c.getId(), e.getMessage());
             c.setStatus(CaseStatus.FAILED);
-            c.setErrorMessage("The agent service is unreachable. Start it and press Retry.");
+            c.setErrorMessage("The AI service was still starting up. Press Retry to start the interview.");
         }
     }
 
@@ -398,7 +398,7 @@ public class CaseService {
             c.setPackJson(r.pack() == null ? null : r.pack().toString());
         }
         if (c.getStatus() != CaseStatus.FAILED && c.getErrorMessage() != null
-                && c.getErrorMessage().startsWith("The agent service")) {
+                && (c.getErrorMessage().startsWith("The agent service") || c.getErrorMessage().startsWith("The AI service"))) {
             c.setErrorMessage(null);
         }
     }

@@ -198,7 +198,7 @@ function NextCard({ c, pov, onTab }: { c: CaseDetail; pov: Pov; onTab: (t: Tab) 
     </div>
   );
   if (pov === 'leaver') {
-    if (c.status === 'MAPPING') return card('Next: the interview', 'Check this list, then press \u201cLooks right. Start the interview\u201d.');
+    if (c.status === 'MAPPING' || c.status === 'FAILED') return card('Next: the interview', 'Check this list, then press \u201cLooks right. Start the interview\u201d.');
     if (c.status === 'INTERVIEWING') {
       const left = (c.currentQuestion?.remaining ?? 0) + 1;
       return card(
@@ -267,7 +267,7 @@ export default function CoverageTab({ c, onChange, pov, onTab }: { c: CaseDetail
   const groups = [...byKey.values()]
     .sort((a, b) => CATEGORY_ORDER.indexOf(a.key) - CATEGORY_ORDER.indexOf(b.key))
     .map((g) => ({ ...g, items: g.items.sort((a, b) => (b.riskScore ?? 0) - (a.riskScore ?? 0)) }));
-  const leaverCanStart = self && (c.status === 'MAPPING' || c.status === 'INTERVIEWING');
+  const leaverCanStart = self && (c.status === 'MAPPING' || c.status === 'INTERVIEWING' || c.status === 'FAILED');
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
   async function startInterview() {
@@ -278,7 +278,7 @@ export default function CoverageTab({ c, onChange, pov, onTab }: { c: CaseDetail
       onChange(await api.retry(c.id));
       onTab('interview');
     } catch (e) {
-      setStartError(`The interview couldn\u2019t start: ${(e as Error).message}. Try again in a minute.`);
+      setStartError('The AI service is still waking up. Wait a few seconds and press the button again.');
     } finally {
       setStarting(false);
     }
@@ -338,7 +338,7 @@ export default function CoverageTab({ c, onChange, pov, onTab }: { c: CaseDetail
               <span>Remove what isn&rsquo;t yours with &ldquo;Not mine&rdquo;, add anything missing below, then start the interview.</span>
             </div>
             <button className="btn" onClick={startInterview} disabled={starting}>
-              {starting && <Spinner />} {c.turns.length ? 'Continue the interview' : 'Looks right. Start the interview'}
+              {starting && <Spinner />} {starting ? 'Starting the interview\u2026' : c.turns.length ? 'Continue the interview' : 'Looks right. Start the interview'}
             </button>
           </div>
         )}

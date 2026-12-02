@@ -4,6 +4,7 @@ import CasePage from './pages/CasePage';
 import ConnectionsPage from './pages/ConnectionsPage';
 import DeparturesPage from './pages/DeparturesPage';
 import OverviewPage from './pages/OverviewPage';
+import { api } from './api';
 
 /** The nav turns dark while it sits over a black section of the overview page. */
 function useDarkNav(enabled: boolean) {
@@ -32,6 +33,10 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+  // Free hosting puts the AI service to sleep; start waking it the moment the app opens.
+  useEffect(() => {
+    api.warmup();
+  }, []);
 
   return (
     <>

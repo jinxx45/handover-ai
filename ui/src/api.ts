@@ -35,6 +35,7 @@ export const api = {
   answer: (id: string, answer: string) => post<CaseDetail>(`/v1/cases/${id}/interview/answer`, { answer }),
   finish: (id: string) => post<CaseDetail>(`/v1/cases/${id}/interview/finish`),
   retry: (id: string) => post<CaseDetail>(`/v1/cases/${id}/retry`),
+  warmup: () => fetch('/v1/warmup').catch(() => undefined),
   approve: (id: string, approver: string) => post<CaseDetail>(`/v1/cases/${id}/pack/approve`, { approver }),
   ask: (id: string, question: string, askedBy = 'successor') =>
     post<QuestionView>(`/v1/cases/${id}/ask`, { question, askedBy }),
